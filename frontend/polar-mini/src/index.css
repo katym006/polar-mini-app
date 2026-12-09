@@ -47,3 +47,17 @@ footer { margin-top: 14px; }
 @media (max-width: 360px) {
   .metrics { grid-template-columns: 1fr; }
 }
+
+[hidden] { display: none !important; }
+.screens { display: flex; gap: 12px; margin-bottom: 20px; }
+.screens button { flex: 1; padding: 8px 12px; }
+.screens button[aria-pressed="false"] { background: var(--paper); }
+#history-title { margin: 0; }
+#history-status { margin: 0; color: var(--quiet); }
+#history-list { display: grid; gap: 18px; }
+.history-card { border: 1px solid var(--rule); border-radius: 14px; padding: 16px; background: var(--field); }
+.history-card h3 { margin: 0 0 12px; font-size: 1.1rem; }
+.history-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.history-card dt { color: var(--quiet); font-size: .85rem; }
+.history-card dd { margin: 0; font-weight: 650; }
+.history-card p { margin: 14px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

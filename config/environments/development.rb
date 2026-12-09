@@ -31,8 +31,8 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # No external email in development. Opt in to a local Mailpit inbox only.
-  config.action_mailer.perform_deliveries = ENV["POLAR_MAIL_DEMO"] == "1"
+  # Deliver development mail to the local Mailpit inbox by default.
+  config.action_mailer.perform_deliveries = ENV.fetch("POLAR_MAIL_DEMO", "1") == "1"
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: "127.0.0.1",

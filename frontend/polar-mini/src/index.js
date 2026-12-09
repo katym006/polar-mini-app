@@ -48,7 +48,7 @@ async function sendEntry(fields) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('entry')
-  const button = form.querySelector('button')
+  const button = form.querySelector('button[type=submit]')
   const feedback = document.getElementById('feedback')
   const date = document.getElementById('entry-date')
   const signin = document.querySelector('.signin')
@@ -65,6 +65,77 @@ document.addEventListener('DOMContentLoaded', () => {
       feedback.append(detail)
     }
   }
+
+  const screen = document.getElementById('history-screen')
+  const list = document.getElementById('history-list')
+  const status = document.getElementById('history-status')
+  const more = document.getElementById('more-history')
+  const refresh = document.getElementById('refresh-history')
+  const entryTab = document.getElementById('show-entry')
+  const historyTab = document.getElementById('show-history')
+  let nextPage = null
+  let loading = false
+
+  function card(entry) {
+    const article = document.createElement('article')
+    article.className = 'history-card'
+    const title = document.createElement('h3')
+    title.textContent = new Date(entry.entry_date + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})
+    article.append(title)
+    const values = document.createElement('dl')
+    for (const [label, value, suffix] of [['Настроение',entry.mood_level,'/10'],['Энергия',entry.energy_level,'/10'],['Тревога',entry.anxiety_level,'/10'],['Сон',entry.sleep_hours,' ч']]) {
+      const group = document.createElement('div')
+      const term = document.createElement('dt')
+      const detail = document.createElement('dd')
+      term.textContent = label
+      detail.textContent = value == null ? '—' : value + suffix
+      group.append(term, detail)
+      values.append(group)
+    }
+    article.append(values)
+    if (entry.note) { const note = document.createElement('p'); note.textContent = entry.note; article.append(note) }
+    return article
+  }
+
+  async function loadHistory(page = 1) {
+    if (loading) return
+    loading = true
+    refresh.disabled = more.disabled = true
+    screen.setAttribute('aria-busy', 'true')
+    status.textContent = 'Загружаем записи…'
+    document.getElementById('history-signin').hidden = true
+    if (page === 1) { list.replaceChildren(); more.hidden = true }
+    try {
+      const response = await fetch(endpoint + '?page=' + page, {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}})
+      if (response.status === 401) {
+        list.replaceChildren(); more.hidden = true
+        status.textContent = 'Войдите в Polar, чтобы увидеть свои записи.'
+        document.getElementById('history-signin').hidden = false
+        return
+      }
+      if (!response.ok) throw new Error('History unavailable')
+      const data = await response.json()
+      data.entries.forEach(entry => list.append(card(entry)))
+      nextPage = data.next_page
+      more.hidden = !nextPage
+      status.textContent = list.children.length ? 'Показано записей: ' + list.children.length : 'Пока нет записей. Сохраните первую запись на вкладке «Новая запись».'
+    } catch { status.textContent = 'Не удалось загрузить историю. Проверьте соединение и попробуйте ещё раз.' }
+    finally { loading = false; refresh.disabled = more.disabled = false; screen.removeAttribute('aria-busy') }
+  }
+
+  function showHistory() {
+    form.hidden = true; screen.hidden = false
+    entryTab.setAttribute('aria-pressed', 'false'); historyTab.setAttribute('aria-pressed', 'true')
+    loadHistory()
+  }
+  historyTab.addEventListener('click', showHistory)
+  document.getElementById('saved-history').addEventListener('click', showHistory)
+  entryTab.addEventListener('click', () => {
+    screen.hidden = true; form.hidden = false
+    entryTab.setAttribute('aria-pressed', 'true'); historyTab.setAttribute('aria-pressed', 'false')
+  })
+  refresh.addEventListener('click', () => loadHistory())
+  more.addEventListener('click', () => loadHistory(nextPage))
 
   date.value = localDate()
   button.disabled = false

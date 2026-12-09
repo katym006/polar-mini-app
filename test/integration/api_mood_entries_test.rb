@@ -87,4 +87,18 @@ class ApiMoodEntriesTest < ActionDispatch::IntegrationTest
     assert_response :unsupported_media_type
     assert_equal "json_required", response.parsed_body.fetch("error")
   end
+  test "history requires authentication" do
+    get "/api/v1/mood_entries", as: :json
+    assert_response :unauthorized
+  end
+
+  test "history returns only current user entries and no private profile identifiers" do
+    sign_in users(:one)
+    get "/api/v1/mood_entries", params: { profile_id: profiles(:two).id }, as: :json
+    assert_response :success
+    assert_equal "no-store", response.headers["Cache-Control"]
+    rows = response.parsed_body.fetch("entries")
+    assert_equal profiles(:one).mood_entries.order(entry_date: :desc, id: :desc).pluck(:id), rows.map { |row| row.fetch("id") }
+    assert rows.none? { |row| row.key?("profile_id") }
+  end
 end

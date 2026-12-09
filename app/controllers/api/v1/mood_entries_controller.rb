@@ -8,6 +8,16 @@ module Api
                   with: :invalid_request
       rescue_from CanCan::AccessDenied, with: :access_denied
 
+      def index
+        entries = current_user.profile&.mood_entries
+        page = [ params[:page].to_i, 1 ].max
+        rows = entries ? entries.order(entry_date: :desc, id: :desc).offset((page - 1) * 20).limit(21).to_a : []
+        render json: {
+          entries: rows.first(20).map { |entry| entry.as_json(only: %i[id entry_date mood_level energy_level anxiety_level sleep_hours note]) },
+          next_page: rows.size > 20 ? page + 1 : nil
+        }
+      end
+
       def create
         return render_error("json_required", :unsupported_media_type) unless request.media_type == "application/json"
 

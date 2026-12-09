@@ -19,6 +19,18 @@
         <p>Отметьте настроение, энергию и сон. Не нужно искать правильный ответ: отметьте то, что чувствуете сейчас.</p>
       </section>
 
+      <nav class="screens" aria-label="Разделы трекера">
+        <button type="button" id="show-entry" aria-pressed="true">Новая запись</button>
+        <button type="button" id="show-history" aria-pressed="false">История записей</button>
+      </nav>
+      <section id="history-screen" class="entry" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">История записей</h2>
+        <button type="button" id="refresh-history">Обновить</button>
+        <p id="history-status" role="status"></p>
+        <a id="history-signin" href="/users/sign_in" hidden>Войти в Polar</a>
+        <div id="history-list"></div>
+        <button type="button" id="more-history" hidden>Показать ещё</button>
+      </section>
       <form class="entry" method="post" id="entry" autocomplete="off">
         <div class="field">
           <label for="entry-date">Дата записи</label>
@@ -53,7 +65,7 @@
 
         <button type="submit" disabled>Сохранить запись</button>
         <div id="feedback" aria-live="polite" aria-atomic="true"></div>
-        <a href="/mood_entries" class="history">Открыть историю в Polar</a>
+        <button type="button" id="saved-history" class="history">Открыть историю записей</button>
         <noscript>Для сохранения записи нужен JavaScript.</noscript>
       </form>
       <footer>Локальная версия для предпросмотра · Polar</footer>

@@ -1,1 +1,74 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="referrer" content="same-origin"/><title>Трекер · Polar</title><link href="index.css?0c0cd6bd0a1971690031" rel="stylesheet"></head><body><main class="shell"><header class="masthead"><a class="wordmark" href="/" aria-label="Polar, на главную">polar</a> <a class="signin" href="/users/sign_in">Войти в Polar</a></header><section class="intro" aria-labelledby="title"><span class="kicker">Трекер настроения</span><h1 id="title">Как вы сегодня?</h1><p>Отметьте настроение, энергию и сон. Не нужно искать правильный ответ: отметьте то, что чувствуете сейчас.</p></section><form class="entry" method="post" id="entry" autocomplete="off"><div class="field"><label for="entry-date">Дата записи</label> <input required id="entry-date" name="entry_date" type="date"/></div><div class="metrics"><div class="field"><label for="mood">Настроение</label> <input required id="mood" name="mood_level" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="Например, 5" aria-describedby="mood-hint"/> <small id="mood-hint">От 1 (низкое) до 10 (высокое)</small></div><div class="field"><label for="energy">Энергия</label> <input required id="energy" name="energy_level" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="Например, 6" aria-describedby="energy-hint"/> <small id="energy-hint">От 1 (нет сил) до 10 (много сил)</small></div></div><div class="field"><label for="sleep">Сон, в часах</label> <input required id="sleep" name="sleep_hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" placeholder="Например, 8"/></div><details><summary>Добавить заметку <span>необязательно</span></summary><div class="field"><label for="note">Заметка о дне</label> <textarea id="note" name="note" rows="3" maxlength="1000" placeholder="Что повлияло на ваше состояние?"></textarea></div></details><button type="submit" disabled="disabled">Сохранить запись</button><div id="feedback" aria-live="polite" aria-atomic="true"></div><a href="/mood_entries" class="history">Открыть историю в Polar</a><noscript>Для сохранения записи нужен JavaScript.</noscript></form><footer>Локальная версия для предпросмотра · Polar</footer></main><script src="index.js?0c0cd6bd0a1971690031"></script></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="same-origin" />
+    <title>Трекер · Polar</title>
+  <link rel="stylesheet" href="index.css?v=history1"></head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <a class="wordmark" href="/" aria-label="Polar, на главную">polar</a>
+        <a class="signin" href="/users/sign_in">Войти в Polar</a>
+      </header>
+
+      <section class="intro" aria-labelledby="title">
+        <span class="kicker">Трекер настроения</span>
+        <h1 id="title">Как вы сегодня?</h1>
+        <p>Отметьте настроение, энергию и сон. Не нужно искать правильный ответ: отметьте то, что чувствуете сейчас.</p>
+      </section>
+
+      <nav class="screens" aria-label="Разделы трекера">
+        <button type="button" id="show-entry" aria-pressed="true">Новая запись</button>
+        <button type="button" id="show-history" aria-pressed="false">История записей</button>
+      </nav>
+      <section id="history-screen" class="entry" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">История записей</h2>
+        <button type="button" id="refresh-history">Обновить</button>
+        <p id="history-status" role="status"></p>
+        <a id="history-signin" href="/users/sign_in" hidden>Войти в Polar</a>
+        <div id="history-list"></div>
+        <button type="button" id="more-history" hidden>Показать ещё</button>
+      </section>
+      <form class="entry" method="post" id="entry" autocomplete="off">
+        <div class="field">
+          <label for="entry-date">Дата записи</label>
+          <input required id="entry-date" name="entry_date" type="date" />
+        </div>
+
+        <div class="metrics">
+          <div class="field">
+            <label for="mood">Настроение</label>
+            <input required id="mood" name="mood_level" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="Например, 5" aria-describedby="mood-hint" />
+            <small id="mood-hint">От 1 (низкое) до 10 (высокое)</small>
+          </div>
+          <div class="field">
+            <label for="energy">Энергия</label>
+            <input required id="energy" name="energy_level" type="number" inputmode="numeric" min="1" max="10" step="1" placeholder="Например, 6" aria-describedby="energy-hint" />
+            <small id="energy-hint">От 1 (нет сил) до 10 (много сил)</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sleep">Сон, в часах</label>
+          <input required id="sleep" name="sleep_hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" placeholder="Например, 8" />
+        </div>
+
+        <details>
+          <summary>Добавить заметку <span>необязательно</span></summary>
+          <div class="field">
+            <label for="note">Заметка о дне</label>
+            <textarea id="note" name="note" rows="3" maxlength="1000" placeholder="Что повлияло на ваше состояние?"></textarea>
+          </div>
+        </details>
+
+        <button type="submit" disabled>Сохранить запись</button>
+        <div id="feedback" aria-live="polite" aria-atomic="true"></div>
+        <button type="button" id="saved-history" class="history">Открыть историю записей</button>
+        <noscript>Для сохранения записи нужен JavaScript.</noscript>
+      </form>
+      <footer>Локальная версия для предпросмотра · Polar</footer>
+    </main>
+  <script src="index.js?v=history1"></script></body>
+</html>
