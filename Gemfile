@@ -4,7 +4,7 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 gem "devise"
 gem "cancancan"
-gem "carrierwave", "~> 3.0"
+gem "carrierwave", "~> 3.1"
 
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
